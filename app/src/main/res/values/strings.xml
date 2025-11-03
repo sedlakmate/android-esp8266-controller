@@ -1,11 +1,37 @@
 <resources>
-    <string name="app_name">led controller</string>
+    <string name="app_name">LED Controller</string>
     <string name="action_settings">Settings</string>
     <!-- Strings used for fragments for navigation -->
-    <string name="first_fragment_label">First Fragment</string>
+    <string name="first_fragment_label">LED Control</string>
     <string name="second_fragment_label">Second Fragment</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
     <string name="off">Off</string>
     <string name="on">On</string>
+
+    <!-- LED Controller strings -->
+    <string name="device_url">Device URL</string>
+    <string name="brightness_label">Brightness (0–255)</string>
+    <string name="bpm_label">BPM (0–10)</string>
+    <string name="wavelength_label">Wavelength (0.01–10)</string>
+    <string name="palette_label">Palette</string>
+    <string name="apply_settings">Apply Settings</string>
+    <string name="get_status">Get Status</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_sending">Sending request…</string>
+    <string name="status_success">Settings applied successfully</string>
+    <string name="status_error">Error: %s</string>
+    <string name="status_received">Status: Brightness=%d, BPM=%.1f, Wavelength=%.2f, Palette=%d</string>
+
+    <!-- Palette options -->
+    <string-array name="palette_options">
+        <item>Palette 0</item>
+        <item>Palette 1</item>
+        <item>Palette 2</item>
+        <item>Palette 3</item>
+        <item>Palette 4</item>
+        <item>Palette 5</item>
+        <item>Palette 6</item>
+        <item>Palette 7</item>
+    </string-array>
 </resources>
