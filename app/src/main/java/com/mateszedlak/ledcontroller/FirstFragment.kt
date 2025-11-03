@@ -20,8 +20,8 @@ import java.net.URL
 class FirstFragment : Fragment() {
 
   private var _binding: FragmentFirstBinding? = null
-  private val HOST = "http://192.168.50.125:3000"
-  val url = URL("$HOST/v1/animation")
+  private val HOST = "http://192.168.1.106"
+  val url = URL("$HOST/api/led")
 
   // This property is only valid between onCreateView and
   // onDestroyView.
@@ -43,8 +43,8 @@ class FirstFragment : Fragment() {
     binding.buttonOn.setOnClickListener {
       Log.i(TAG, "Button ON clicked")
       try {
-        sendHttpRequest(url, "{BPM:60.0, BRIGHTNESS:120}")
-      } catch (e: Exception) {
+        val params = "brightness=255"
+        sendHttpRequest(URL("$HOST/api/led/?$params"), null)      } catch (e: Exception) {
         Log.w(TAG, "Error: ${e.message}")
       }
     }
@@ -52,7 +52,8 @@ class FirstFragment : Fragment() {
     binding.buttonOff.setOnClickListener {
       Log.i(TAG, "Button OFF clicked")
       try {
-        sendHttpRequest(url, "{BPM:1.0,BRIGHTNESS:50}")
+        val params = "brightness=0"
+        sendHttpRequest(URL("$HOST/api/led/?$params"), null)
       } catch (e: Exception) {
         Log.w(TAG, "Error: ${e.message}")
       }
@@ -60,19 +61,23 @@ class FirstFragment : Fragment() {
   }
 
   @OptIn(DelicateCoroutinesApi::class)
-  private fun sendHttpRequest(url: URL, data: String) {
+  private fun sendHttpRequest(url: URL, data: String?) {
     GlobalScope.launch(Dispatchers.IO) {
       var responseCode = -1
       try {
         val connection = url.openConnection() as HttpURLConnection
         connection.requestMethod = "POST"
         connection.setRequestProperty("Content-Type", "text/plain")
-        connection.doOutput = true
-
-        val outputStream = DataOutputStream(connection.outputStream)
-        outputStream.writeBytes(data)
-        outputStream.flush()
-        outputStream.close()
+        connection.doOutput = false
+        if (data == null) {
+          connection.connect()
+        } else {
+          connection.doOutput = true
+          val outputStream = DataOutputStream(connection.outputStream)
+          outputStream.writeBytes(data)
+          outputStream.flush()
+          outputStream.close()
+        }
 
         responseCode = connection.responseCode
       } catch (e: Exception) {
