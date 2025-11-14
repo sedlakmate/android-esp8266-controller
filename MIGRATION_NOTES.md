@@ -7,7 +7,7 @@ This Android app has been migrated to provide a full-featured LED controller int
 
 ### 1. Device URL Input
 - **Purpose**: Allow users to configure the ESP8266 device URL dynamically
-- **Default**: `http://192.168.1.106`
+- **Default**: `http://192.168.1.104`
 - **Location**: Top of the screen in a Material3 text input field
 
 ### 2. LED Control Parameters
@@ -126,17 +126,17 @@ The project uses existing dependencies:
 
 ### Single Parameter
 ```
-POST http://192.168.1.106/api/led?brightness=200
+POST http://192.168.1.104/api/led?brightness=200
 ```
 
 ### Multiple Parameters
 ```
-POST http://192.168.1.106/api/led?brightness=200&bpm=10&wavelength=2.5&palette=3
+POST http://192.168.1.104/api/led?brightness=200&bpm=10&wavelength=2.5&palette=3
 ```
 
 ### Get Current Status
 ```
-GET http://192.168.1.106/api/status
+GET http://192.168.1.104/api/status
 ```
 
 ## Build & Run

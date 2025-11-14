@@ -1,7 +1,7 @@
 # ESP8266 LED Controller - API Reference
 
 ## Base URL
-Configure in the app (default: `http://192.168.1.106`)
+Configure in the app (default: `http://192.168.1.104`)
 
 ## Endpoints
 
@@ -125,17 +125,17 @@ The Android app is configured to allow cleartext (HTTP) traffic for local networ
 
 ### Get Status
 ```bash
-curl http://192.168.1.106/api/status
+curl http://192.168.1.104/api/status
 ```
 
 ### Set Brightness
 ```bash
-curl -X POST "http://192.168.1.106/api/led?brightness=200"
+curl -X POST "http://192.168.1.104/api/led?brightness=200"
 ```
 
 ### Set Multiple Parameters
 ```bash
-curl -X POST "http://192.168.1.106/api/led?brightness=200&bpm=7.5&wavelength=2.5&palette=3"
+curl -X POST "http://192.168.1.104/api/led?brightness=200&bpm=7.5&wavelength=2.5&palette=3"
 ```
 
 ---

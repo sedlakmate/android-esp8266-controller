@@ -18,6 +18,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /** LED Controller Fragment */
 class FirstFragment : Fragment() {
@@ -25,6 +27,10 @@ class FirstFragment : Fragment() {
     private var _binding: FragmentFirstBinding? = null
     private var controlsEnabled = false
     private val binding get() = _binding!!
+
+    private var nsdHelper: NsdHelper? = null
+    private var discoveryJob: Job? = null
+    private var discoveryTimeoutJob: Job? = null
 
     // Debounce jobs for sliders
     private var brightnessJob: Job? = null
@@ -40,6 +46,10 @@ class FirstFragment : Fragment() {
     private var brightnessPending: Int? = null
     private var bpmPending: Float? = null
     private var wavelengthPending: Float? = null
+
+    // Discovered device URL
+    private var discoveredBaseUrl: String? = null
+    private var autoRefreshJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -59,7 +69,8 @@ class FirstFragment : Fragment() {
         // Disable all controls until status is retrieved
         setControlsEnabled(false)
 
-        getStatus()
+        // Start automatic discovery immediately
+        startDiscovery()
     }
 
     private fun setupPaletteSpinner() {
@@ -118,7 +129,7 @@ class FirstFragment : Fragment() {
 
         // BPM slider - update UI immediately, send request after user stops
         binding.bpmSlider.addOnChangeListener { _, value, fromUser ->
-            binding.bpmValue.text = String.format("%.1f", value)
+            binding.bpmValue.text = String.format(Locale.US, "%.1f", value)
             if (fromUser && controlsEnabled) {
                 val now = System.currentTimeMillis()
 
@@ -146,7 +157,7 @@ class FirstFragment : Fragment() {
 
         // Wavelength slider - update UI immediately, send request after user stops
         binding.wavelengthSlider.addOnChangeListener { _, value, fromUser ->
-            binding.wavelengthValue.text = String.format("%.2f", value)
+            binding.wavelengthValue.text = String.format(Locale.US, "%.2f", value)
             if (fromUser && controlsEnabled) {
                 val now = System.currentTimeMillis()
 
@@ -174,19 +185,55 @@ class FirstFragment : Fragment() {
     }
 
     private fun setupButtons() {
-        // Get Status button
-        binding.buttonGetStatus.setOnClickListener {
-            getStatus()
-        }
+        // Removed Get Status button; only discovery and quick actions
+        binding.buttonDiscover.setOnClickListener { startDiscovery(force = true) }
+        binding.buttonOn.setOnClickListener { quickBrightness(255) }
+        binding.buttonOff.setOnClickListener { quickBrightness(0) }
+    }
 
-        // Quick ON button
-        binding.buttonOn.setOnClickListener {
-            quickBrightness(255)
+    private fun startDiscovery(force: Boolean = false) {
+        if (!force && discoveredBaseUrl != null) return // already discovered
+        discoveryJob?.cancel(); discoveryTimeoutJob?.cancel()
+        updateStatus(getString(R.string.discovering))
+        showSnackbar(getString(R.string.discovering))
+        nsdHelper?.stop()
+        nsdHelper = NsdHelper(requireContext(), serviceType = "_http._tcp.", targetNameSubstring = "ledstrip")
+        nsdHelper?.start(object : NsdHelper.Callback {
+            override fun onDeviceFound(hostAddress: String, port: Int, fullUrl: String) {
+                discoveryTimeoutJob?.cancel()
+                discoveryJob = lifecycleScope.launch(Dispatchers.Main) {
+                    discoveredBaseUrl = fullUrl
+                    updateStatus(getString(R.string.device_found, hostAddress))
+                    showSnackbar(getString(R.string.device_found, fullUrl))
+                    getStatus()
+                    startAutoRefresh()
+                }
+            }
+            override fun onError(message: String) {
+                lifecycleScope.launch(Dispatchers.Main) {
+                    updateStatus(getString(R.string.discovery_failed, message))
+                    showError(getString(R.string.discovery_failed, message))
+                }
+            }
+        })
+        // Timeout after 10 seconds
+        discoveryTimeoutJob = lifecycleScope.launch {
+            delay(10_000)
+            nsdHelper?.stop()
+            if (discoveredBaseUrl == null) {
+                updateStatus(getString(R.string.discovery_failed, "timeout"))
+                showError(getString(R.string.discovery_failed, "timeout"))
+            }
         }
+    }
 
-        // Quick OFF button
-        binding.buttonOff.setOnClickListener {
-            quickBrightness(0)
+    private fun startAutoRefresh() {
+        autoRefreshJob?.cancel()
+        autoRefreshJob = lifecycleScope.launch {
+            while (true) {
+                delay(5000) // refresh every 5 seconds
+                discoveredBaseUrl?.let { getStatus() }
+            }
         }
     }
 
@@ -217,9 +264,9 @@ class FirstFragment : Fragment() {
     }
 
     private fun sendSingleParameter(paramName: String, paramValue: String) {
-        val deviceUrl = binding.urlInput.text.toString().trim()
-        if (deviceUrl.isEmpty()) {
-            showError("Please enter device URL")
+        val deviceUrl = discoveredBaseUrl
+        if (deviceUrl == null) {
+            showError("Device not discovered yet")
             return
         }
 
@@ -244,10 +291,9 @@ class FirstFragment : Fragment() {
     }
 
     private fun getStatus() {
-        val deviceUrl = binding.urlInput.text.toString().trim()
-        if (deviceUrl.isEmpty()) {
-            showError("Please enter device URL")
-            return
+        val deviceUrl = discoveredBaseUrl
+        if (deviceUrl == null) {
+            return // silent until discovered
         }
 
         Log.i(TAG, "Getting status")
@@ -275,9 +321,9 @@ class FirstFragment : Fragment() {
     }
 
     private fun quickBrightness(brightness: Int) {
-        val deviceUrl = binding.urlInput.text.toString().trim()
-        if (deviceUrl.isEmpty()) {
-            showError("Please enter device URL")
+        val deviceUrl = discoveredBaseUrl
+        if (deviceUrl == null) {
+            showError("Device not discovered yet")
             return
         }
 
@@ -410,20 +456,23 @@ class FirstFragment : Fragment() {
     }
 
     private fun showSnackbar(message: String) {
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_SHORT).show()
+        val root = view?.findViewById<View>(R.id.first_fragment_root) ?: binding.root
+        Snackbar.make(root, message, Snackbar.LENGTH_SHORT).show()
     }
 
     private fun showError(message: String) {
-        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG)
+        val root = view?.findViewById<View>(R.id.first_fragment_root) ?: binding.root
+        Snackbar.make(root, message, Snackbar.LENGTH_LONG)
             .setAction("OK") { }
             .show()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        brightnessJob?.cancel()
-        bpmJob?.cancel()
-        wavelengthJob?.cancel()
+        autoRefreshJob?.cancel(); autoRefreshJob = null
+        brightnessJob?.cancel(); bpmJob?.cancel(); wavelengthJob?.cancel(); discoveryJob?.cancel()
+        discoveryTimeoutJob?.cancel(); discoveryTimeoutJob = null
+        nsdHelper?.stop(); nsdHelper = null
         _binding = null
     }
 

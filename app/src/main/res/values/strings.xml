@@ -23,6 +23,12 @@
     <string name="status_error">Error: %s</string>
     <string name="status_received">Status: Brightness=%d, BPM=%.1f, Wavelength=%.2f, Palette=%d</string>
 
+    <!-- Discover Device strings -->
+    <string name="discover_device">Discover Device</string>
+    <string name="discovering">Discovering…</string>
+    <string name="discovery_failed">Discovery failed: %s</string>
+    <string name="device_found">Device found: %s</string>
+
     <!-- Palette options -->
     <string-array name="palette_options">
         <item>Palette 0</item>

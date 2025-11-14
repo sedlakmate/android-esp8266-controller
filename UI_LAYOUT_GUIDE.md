@@ -9,7 +9,7 @@
 │                                         │
 │  ┌─────────────────────────────────┐   │
 │  │ Device URL                      │   │
-│  │ http://192.168.1.106            │   │
+│  │ http://192.168.1.104            │   │
 │  └─────────────────────────────────┘   │
 │                                         │
 │  Brightness (0–255)                     │
@@ -48,7 +48,7 @@
 ### 1. Device URL Input (Top)
 - **Type**: TextInputEditText with OutlinedBox style
 - **Function**: Enter ESP8266 IP address
-- **Default**: http://192.168.1.106
+- **Default**: http://192.168.1.104
 - **Hint**: "Device URL"
 
 ### 2. Brightness Slider

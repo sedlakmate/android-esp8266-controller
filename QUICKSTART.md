@@ -24,7 +24,7 @@ cd /home/mate/Documents/led/android-esp8266-controller
 Or open in Android Studio and sync Gradle.
 
 ### 3. Configure Device URL
-- Default URL: `http://192.168.1.106`
+- Default URL: `http://192.168.1.104`
 - Modify in the app UI or change default in `fragment_first.xml` (line 28)
 
 ### 4. Run the App
@@ -86,10 +86,10 @@ Then update the app URL to your computer's IP address.
 ### Testing with curl
 ```bash
 # Get status
-curl http://192.168.1.106/api/status
+curl http://192.168.1.104/api/status
 
 # Set parameters
-curl -X POST "http://192.168.1.106/api/led?brightness=200&bpm=7.5&wavelength=2.5&palette=3"
+curl -X POST "http://192.168.1.104/api/led?brightness=200&bpm=7.5&wavelength=2.5&palette=3"
 ```
 
 ## Project Structure
@@ -139,7 +139,7 @@ All UI strings and palette options array
 - Check device URL is correct
 - Ensure both devices are on same network
 - Verify ESP8266 is running and accessible
-- Try pinging the device: `ping 192.168.1.106`
+- Try pinging the device: `ping 192.168.1.104`
 
 ### 2. Cleartext Traffic Blocked
 **Problem**: "Cleartext HTTP traffic not permitted"
